@@ -1,9 +1,9 @@
-local _, HSS = ...
+local _, MHS = ...
 
 -- Options panel for Esc > Options > AddOns. Plain frames and long-standing
 -- templates only. Every script handler is wrapped so a UI problem can never
 -- raise a Lua error; if the panel can't be built, the slash commands still
--- work (see HideSomeSurnames.lua).
+-- work (see MhmmHideSurnames.lua).
 
 local PANEL_NAME = "Mhmm Hide Surnames"
 
@@ -19,7 +19,7 @@ local ui = {
     panel = nil,
     category = nil,
 }
-HSS.ui = ui
+MHS.ui = ui
 
 local input, statusText
 local rows = {}
@@ -28,7 +28,7 @@ local checkboxes = {}
 -- Wraps a script handler so it can't throw into the game.
 local function Safe(fn)
     return function(...)
-        HSS.Try("ui", fn, ...)
+        MHS.Try("ui", fn, ...)
     end
 end
 
@@ -45,7 +45,7 @@ local function SetStatus(message, isError)
 end
 
 local function Refresh()
-    local list = HSS.GetSurnameList()
+    local list = MHS.GetSurnameList()
 
     for index, row in ipairs(rows) do
         local surname = list[index]
@@ -60,12 +60,12 @@ local function Refresh()
     end
 
     for channel, checkbox in pairs(checkboxes) do
-        checkbox:SetChecked(HSS.IsChannelEnabled(channel))
+        checkbox:SetChecked(MHS.IsChannelEnabled(channel))
     end
 end
 
 local function DoAdd()
-    local ok, result = HSS.AddSurname(input:GetText())
+    local ok, result = MHS.AddSurname(input:GetText())
     if ok then
         input:SetText("")
         SetStatus("Added " .. result .. ".")
@@ -76,7 +76,7 @@ local function DoAdd()
 end
 
 local function BuildPanel()
-    local panel = CreateFrame("Frame", "HideSomeSurnamesOptionsPanel")
+    local panel = CreateFrame("Frame", "MhmmHideSurnamesOptionsPanel")
     panel.name = PANEL_NAME
 
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
@@ -97,7 +97,7 @@ local function BuildPanel()
     surnameHeader:SetPoint("TOPLEFT", description, "BOTTOMLEFT", 0, -20)
     surnameHeader:SetText("Surnames to hide")
 
-    input = CreateFrame("EditBox", "HideSomeSurnamesInput", panel, "InputBoxTemplate")
+    input = CreateFrame("EditBox", "MhmmHideSurnamesInput", panel, "InputBoxTemplate")
     input:SetSize(160, 24)
     input:SetPoint("TOPLEFT", surnameHeader, "BOTTOMLEFT", 6, -8)
     input:SetAutoFocus(false)
@@ -122,7 +122,7 @@ local function BuildPanel()
     statusText:SetJustifyH("LEFT")
     statusText:SetText("")
 
-    for index = 1, HSS.MAX_SURNAMES do
+    for index = 1, MHS.MAX_SURNAMES do
         local frame = CreateFrame("Frame", nil, panel)
         frame:SetSize(280, 22)
         frame:SetPoint("TOPLEFT", statusText, "BOTTOMLEFT", 0, -6 - (index - 1) * 22)
@@ -139,7 +139,7 @@ local function BuildPanel()
         local row = { frame = frame, label = label }
         remove:SetScript("OnClick", Safe(function()
             if row.surname then
-                local ok, result = HSS.RemoveSurname(row.surname)
+                local ok, result = MHS.RemoveSurname(row.surname)
                 if ok then
                     SetStatus("Removed " .. result .. ".")
                 else
@@ -159,19 +159,19 @@ local function BuildPanel()
     chatHeader:SetText("Hide in these chat channels")
 
     local previous = chatHeader
-    for _, channel in ipairs(HSS.CHAT_CHANNELS) do
-        local checkbox = CreateFrame("CheckButton", "HideSomeSurnamesCheck" .. channel, panel,
+    for _, channel in ipairs(MHS.CHAT_CHANNELS) do
+        local checkbox = CreateFrame("CheckButton", "MhmmHideSurnamesCheck" .. channel, panel,
             "UICheckButtonTemplate")
         checkbox:SetSize(26, 26)
         checkbox:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", 0, -4)
 
-        local label = checkbox.Text or _G["HideSomeSurnamesCheck" .. channel .. "Text"]
+        local label = checkbox.Text or _G["MhmmHideSurnamesCheck" .. channel .. "Text"]
         if label then
             label:SetText(CHANNEL_LABELS[channel] or channel)
         end
 
         checkbox:SetScript("OnClick", Safe(function(self)
-            HSS.SetChannel(channel, self:GetChecked() and true or false)
+            MHS.SetChannel(channel, self:GetChecked() and true or false)
             Refresh()
         end))
 
@@ -210,12 +210,12 @@ local function Register(panel)
 end
 
 -- Builds and registers the panel. Returns true on success; never throws.
-function HSS.BuildOptions()
+function MHS.BuildOptions()
     if ui.panel then
         return true
     end
 
-    local ok, result = HSS.Try("ui", function()
+    local ok, result = MHS.Try("ui", function()
         local panel = BuildPanel()
         return Register(panel)
     end)
@@ -224,12 +224,12 @@ function HSS.BuildOptions()
 end
 
 -- Opens the panel. Returns true if an Options API accepted the request.
-function HSS.OpenOptions()
+function MHS.OpenOptions()
     if not ui.panel then
         return false
     end
 
-    local ok, result = HSS.Try("ui", function()
+    local ok, result = MHS.Try("ui", function()
         if ui.api == "Settings" and type(Settings.OpenToCategory) == "function" then
             local target = ui.category
             if target and type(target.GetID) == "function" then

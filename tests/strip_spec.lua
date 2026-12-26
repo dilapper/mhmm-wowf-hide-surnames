@@ -1,12 +1,12 @@
 -- Run from the repo root:  lua tests/strip_spec.lua
-local HSS = {}
-assert(loadfile("HideSomeSurnames/Core.lua"))("HideSomeSurnames", HSS)
+local MHS = {}
+assert(loadfile("MhmmHideSurnames/Core.lua"))("MhmmHideSurnames", MHS)
 
-local set = HSS.BuildSurnameSet({ "Mhmm", "Other" })
+local set = MHS.BuildSurnameSet({ "Mhmm", "Other" })
 local failures = 0
 
 local function check(name, input, expected)
-    local got = HSS.StripSurname(input, set)
+    local got = MHS.StripSurname(input, set)
     if got ~= expected then
         failures = failures + 1
         print(("FAIL %s: %s -> %s (expected %s)"):format(name, tostring(input), tostring(got), tostring(expected)))
@@ -29,7 +29,7 @@ check("empty string",            "",                 "")
 check("nil",                     nil,                nil)
 check("non-string",              42,                 42)
 
-local empty = HSS.StripSurname("Dave Mhmm", HSS.BuildSurnameSet({}))
+local empty = MHS.StripSurname("Dave Mhmm", MHS.BuildSurnameSet({}))
 if empty ~= "Dave Mhmm" then failures = failures + 1; print("FAIL empty set") else print("ok   empty set") end
 
 local function expect(name, got, expected)
@@ -42,10 +42,10 @@ local function expect(name, got, expected)
 end
 
 -- ---------- player links in chat lines ----------
-assert(loadfile("HideSomeSurnames/Chat.lua"))("HideSomeSurnames", HSS)
-assert(loadfile("HideSomeSurnames/Settings.lua"))("HideSomeSurnames", HSS)
+assert(loadfile("MhmmHideSurnames/Chat.lua"))("MhmmHideSurnames", MHS)
+assert(loadfile("MhmmHideSurnames/Settings.lua"))("MhmmHideSurnames", MHS)
 
-local function links(input) return HSS.StripSurnameInLinks(input, set) end
+local function links(input) return MHS.StripSurnameInLinks(input, set) end
 
 expect("link: bracketed sender",
     links("|Hplayer:Dave Mhmm:12:GUILD|h[Dave Mhmm]|h: hi"),
@@ -76,15 +76,15 @@ expect("link: nil", links(nil), nil)
 expect("link: number", links(7), 7)
 
 -- ---------- chat channel filter ----------
-local eventList = HSS.ChatEventList({ SAY = true, PARTY = true, GUILD = true, OFFICER = true, WHISPER = true })
+local eventList = MHS.ChatEventList({ SAY = true, PARTY = true, GUILD = true, OFFICER = true, WHISPER = true })
 expect("channels: five events only", table.concat(eventList, ","),
     "CHAT_MSG_SAY,CHAT_MSG_PARTY,CHAT_MSG_PARTY_LEADER,CHAT_MSG_GUILD,CHAT_MSG_OFFICER")
 expect("channels: disabled channel dropped",
-    table.concat(HSS.ChatEventList({ SAY = true, GUILD = false }), ","), "CHAT_MSG_SAY")
-expect("channels: nil config", #HSS.ChatEventList(nil), 0)
+    table.concat(MHS.ChatEventList({ SAY = true, GUILD = false }), ","), "CHAT_MSG_SAY")
+expect("channels: nil config", #MHS.ChatEventList(nil), 0)
 
-local eventSet = HSS.FillChatEventSet({}, { SAY = true, PARTY = true, GUILD = true, OFFICER = true })
-local predicate, transform = HSS.MakeChatTransformers(eventSet, set)
+local eventSet = MHS.FillChatEventSet({}, { SAY = true, PARTY = true, GUILD = true, OFFICER = true })
+local predicate, transform = MHS.MakeChatTransformers(eventSet, set)
 local LINE = "|Hplayer:Dave Mhmm:1|h[Dave Mhmm]|h: hi"
 
 local function offered(event)
@@ -117,7 +117,7 @@ expect("transform passes other args through",
 local function loadAll()
     local H = {}
     for _, file in ipairs({ "Core", "Chat", "Settings", "UI" }) do
-        assert(loadfile("HideSomeSurnames/" .. file .. ".lua"))("HideSomeSurnames", H)
+        assert(loadfile("MhmmHideSurnames/" .. file .. ".lua"))("MhmmHideSurnames", H)
     end
     return H
 end
@@ -303,16 +303,16 @@ end, function(created)
     expect("panel (Settings API): registered once", #created.registered, 1)
     expect("panel (Settings API): opens by id", (U.OpenOptions()) and created.openedId, 77)
 
-    local input = created.HideSomeSurnamesInput
+    local input = created.MhmmHideSurnamesInput
     input._text = "Smith"
     input._scripts.OnEnterPressed(input)
     expect("panel: Enter in the box adds the surname", U.surnameSet.smith, true)
     expect("panel: box cleared after add", input._text, "")
 
-    created.HideSomeSurnamesCheckGUILD._checked = false
-    created.HideSomeSurnamesCheckGUILD._scripts.OnClick(created.HideSomeSurnamesCheckGUILD)
+    created.MhmmHideSurnamesCheckGUILD._checked = false
+    created.MhmmHideSurnamesCheckGUILD._scripts.OnClick(created.MhmmHideSurnamesCheckGUILD)
     expect("panel: unticking Guild disables it", U.IsChannelEnabled("GUILD"), false)
-    expect("panel: no WHISPER checkbox exists", created.HideSomeSurnamesCheckWHISPER, nil)
+    expect("panel: no WHISPER checkbox exists", created.MhmmHideSurnamesCheckWHISPER, nil)
 
     input._text = "bad name"
     local okBad = pcall(input._scripts.OnEnterPressed, input)
@@ -337,8 +337,8 @@ withClient(function() end, function()
 end)
 
 -- ---------- pet / owner titles ----------
-local titleSet = HSS.BuildSurnameSet({ "Mhmm", "Jones" })
-local function title(text) return HSS.StripSurnameInTitle(text, titleSet) end
+local titleSet = MHS.BuildSurnameSet({ "Mhmm", "Jones" })
+local function title(text) return MHS.StripSurnameInTitle(text, titleSet) end
 
 expect("title: pet", title("<Lappy Mhmm's Pet>"), "<Lappy's Pet>")
 expect("title: no brackets", title("Lappy Mhmm's Pet"), "Lappy's Pet")
@@ -356,12 +356,12 @@ expect("title: empty", title(""), "")
 expect("title: nil", title(nil), nil)
 expect("title: number", title(3), 3)
 expect("title: empty set hides nothing",
-    HSS.StripSurnameInTitle("<Lappy Mhmm's Pet>", HSS.BuildSurnameSet({})), "<Lappy Mhmm's Pet>")
+    MHS.StripSurnameInTitle("<Lappy Mhmm's Pet>", MHS.BuildSurnameSet({})), "<Lappy Mhmm's Pet>")
 
 local function loadTitleModules()
     local H = {}
     for _, file in ipairs({ "Core", "Chat", "Settings", "Tooltip" }) do
-        assert(loadfile("HideSomeSurnames/" .. file .. ".lua"))("HideSomeSurnames", H)
+        assert(loadfile("MhmmHideSurnames/" .. file .. ".lua"))("MhmmHideSurnames", H)
     end
     H.LoadSettings(nil, DEFAULTS)
     return H
@@ -454,7 +454,7 @@ local PANE_LINE = "[|HplayerCommunity:Lappy Mhmm:215722452:1:1793849258293000:21
 local PANE_LINE_SHORT = "[|HplayerCommunity:Lappy Mhmm:215722452:1:1793849258293000:21228272429055|h"
     .. "|cffaad372Lappy|r|h]: |Kw131|k"
 
-local function community(text) return HSS.StripSurnameInCommunityLinks(text, set) end
+local function community(text) return MHS.StripSurnameInCommunityLinks(text, set) end
 
 expect("community link: real pane line", community(PANE_LINE), PANE_LINE_SHORT)
 expect("community link: idempotent", community(community(PANE_LINE)), PANE_LINE_SHORT)
@@ -481,7 +481,7 @@ expect("community link: a name typed in the message is left alone",
     "[|HplayerCommunity:A Mhmm:1|h|cff111111A|r|h]: hi Dave Mhmm and [Dave Mhmm]")
 expect("community link: no link at all", community("[Lappy Mhmm]: hello"), "[Lappy Mhmm]: hello")
 expect("community link: empty set hides nothing",
-    HSS.StripSurnameInCommunityLinks(PANE_LINE, HSS.BuildSurnameSet({})), PANE_LINE)
+    MHS.StripSurnameInCommunityLinks(PANE_LINE, MHS.BuildSurnameSet({})), PANE_LINE)
 expect("community link: nil", community(nil), nil)
 expect("community link: number", community(4), 4)
 
@@ -489,7 +489,7 @@ expect("community link: number", community(4), 4)
 local function loadCommunities()
     local H = {}
     for _, file in ipairs({ "Core", "Chat", "Settings", "Communities" }) do
-        assert(loadfile("HideSomeSurnames/" .. file .. ".lua"))("HideSomeSurnames", H)
+        assert(loadfile("MhmmHideSurnames/" .. file .. ".lua"))("MhmmHideSurnames", H)
     end
     H.LoadSettings(nil, DEFAULTS)
     return H
@@ -615,37 +615,37 @@ do
 end
 
 -- ---------- safety: never throw, fall back to full name ----------
-local realStrip = HSS.StripSurnameInLinks
-HSS.StripSurnameInLinks = function() error("boom") end
+local realStrip = MHS.StripSurnameInLinks
+MHS.StripSurnameInLinks = function() error("boom") end
 
 local okCall, outBad, rBad, extraBad
 okCall, outBad, rBad, extraBad = pcall(function()
-    local p, t = HSS.MakeChatTransformers(eventSet, set) -- fresh closures use patched fn
+    local p, t = MHS.MakeChatTransformers(eventSet, set) -- fresh closures use patched fn
     return t(LINE, 0.5, "X")
 end)
 expect("safety: transform error does not propagate", okCall, true)
 expect("safety: failed transform returns original message", outBad, LINE)
 expect("safety: failed transform keeps args", tostring(rBad) .. tostring(extraBad), "0.5X")
 
-local state = HSS.GetFeatureState("chat")
+local state = MHS.GetFeatureState("chat")
 expect("safety: failures counted", state.failures, 1)
 expect("safety: error text recorded", state.lastError ~= nil, true)
 
 local notified
-HSS.onFeatureDisabled = function(feature) notified = feature end
-local _, t2 = HSS.MakeChatTransformers(eventSet, set)
+MHS.onFeatureDisabled = function(feature) notified = feature end
+local _, t2 = MHS.MakeChatTransformers(eventSet, set)
 t2(LINE); t2(LINE)
-expect("safety: breaker trips after 3 failures", HSS.FeatureEnabled("chat"), false)
+expect("safety: breaker trips after 3 failures", MHS.FeatureEnabled("chat"), false)
 expect("safety: disable callback fired", notified, "chat")
 
-HSS.StripSurnameInLinks = realStrip -- the broken function is "fixed", but the feature stays off
+MHS.StripSurnameInLinks = realStrip -- the broken function is "fixed", but the feature stays off
 local outOff = t2(LINE)
 expect("safety: disabled feature shows full name", outOff, LINE)
 expect("safety: disabled predicate rejects", predicate(LINE, 1, 1, 1, 10, 11, 12, "CHAT_MSG_SAY", {}), false)
 
-local okTry, resTry = HSS.Try("other", function() error("x") end)
+local okTry, resTry = MHS.Try("other", function() error("x") end)
 expect("safety: Try swallows errors", okTry, false)
-expect("safety: Try success path", select(2, HSS.Try("fine", function(a) return a * 2 end, 21)), 42)
+expect("safety: Try success path", select(2, MHS.Try("fine", function(a) return a * 2 end, 21)), 42)
 
 if failures > 0 then os.exit(1) end
 print("all passed")

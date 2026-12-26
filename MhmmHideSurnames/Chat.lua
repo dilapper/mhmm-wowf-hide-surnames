@@ -1,4 +1,4 @@
-local _, HSS = ...
+local _, MHS = ...
 
 -- Chat support. Blizzard renders each line normally; afterwards we call the
 -- chat frame's own TransformMessages() to rewrite only the visible name inside
@@ -8,7 +8,7 @@ local _, HSS = ...
 -- Nothing here touches WoW globals at load time, so the logic can be tested
 -- with a plain Lua interpreter.
 
-local IsSecret = HSS.IsSecret
+local IsSecret = MHS.IsSecret
 
 -- Config channel name -> chat events. Only channels listed here can ever be
 -- enabled; anything else in the config (e.g. WHISPER) is ignored.
@@ -22,10 +22,10 @@ local CHANNEL_EVENTS = {
 local CHANNEL_ORDER = { "SAY", "PARTY", "GUILD", "OFFICER" }
 
 -- The only channels that can ever be enabled, in display order.
-HSS.CHAT_CHANNELS = CHANNEL_ORDER
+MHS.CHAT_CHANNELS = CHANNEL_ORDER
 
 -- Returns an ordered list of event names for the enabled channels.
-function HSS.ChatEventList(chatChannels)
+function MHS.ChatEventList(chatChannels)
     local list = {}
     for _, channel in ipairs(CHANNEL_ORDER) do
         if chatChannels and chatChannels[channel] then
@@ -39,17 +39,17 @@ end
 
 -- Refills `set` (event name -> true) in place for the enabled channels, so a
 -- set already captured by the transformers stays current.
-function HSS.FillChatEventSet(set, chatChannels)
+function MHS.FillChatEventSet(set, chatChannels)
     for key in pairs(set) do
         set[key] = nil
     end
-    for _, event in ipairs(HSS.ChatEventList(chatChannels)) do
+    for _, event in ipairs(MHS.ChatEventList(chatChannels)) do
         set[event] = true
     end
     return set
 end
 
-HSS.chatStats = {
+MHS.chatStats = {
     seen = 0,          -- lines offered to the predicate
     noEvent = 0,       -- lines skipped because the event arg was missing/secret
     transformed = 0,   -- lines actually rewritten
@@ -60,7 +60,7 @@ HSS.chatStats = {
 -- TransformMessages callback arguments:
 --   message, r, g, b, infoID, accessID, typeID, event, eventArgs, formatter, ...
 local function ShouldTransform(eventSet, message, _, _, _, _, _, _, event)
-    local stats = HSS.chatStats
+    local stats = MHS.chatStats
     stats.seen = stats.seen + 1
 
     if IsSecret(event) or type(event) ~= "string" then
@@ -86,17 +86,17 @@ end
 -- place (see Settings.lua) takes effect immediately.
 -- Both functions are failure-proof: a predicate error means "leave the line
 -- alone", a transform error returns the original line and arguments untouched.
-function HSS.MakeChatTransformers(eventSet, surnameSet)
+function MHS.MakeChatTransformers(eventSet, surnameSet)
     local function predicate(...)
-        local ok, result = HSS.Try("chat", ShouldTransform, eventSet, ...)
+        local ok, result = MHS.Try("chat", ShouldTransform, eventSet, ...)
         return ok and result == true
     end
 
     local function transform(message, ...)
-        local ok, result = HSS.Try("chat", HSS.StripSurnameInLinks, message, surnameSet)
+        local ok, result = MHS.Try("chat", MHS.StripSurnameInLinks, message, surnameSet)
         if ok and type(result) == "string" and not IsSecret(result) then
             if result ~= message then
-                HSS.chatStats.transformed = HSS.chatStats.transformed + 1
+                MHS.chatStats.transformed = MHS.chatStats.transformed + 1
             end
             return result, ...
         end
@@ -137,7 +137,7 @@ local function ForEachChatFrame(fn)
     end
 end
 
-function HSS.HasChatTransformApi()
+function MHS.HasChatTransformApi()
     local frame = _G.ChatFrame1
     return frame ~= nil
         and type(frame.TransformMessages) == "function"
@@ -148,28 +148,28 @@ end
 local function RunPass()
     passScheduled = false
 
-    if not HSS.FeatureEnabled("chat") or not predicate then
+    if not MHS.FeatureEnabled("chat") or not predicate then
         return
     end
 
-    HSS.chatStats.passes = HSS.chatStats.passes + 1
+    MHS.chatStats.passes = MHS.chatStats.passes + 1
 
     ForEachChatFrame(function(frame)
         if type(frame.TransformMessages) == "function" then
-            HSS.Try("chat", frame.TransformMessages, frame, predicate, transform)
+            MHS.Try("chat", frame.TransformMessages, frame, predicate, transform)
         end
     end)
 end
 
 -- Call once at login with the live event/surname sets.
-function HSS.InitChat(eventSet, surnameSet)
-    predicate, transform = HSS.MakeChatTransformers(eventSet, surnameSet)
+function MHS.InitChat(eventSet, surnameSet)
+    predicate, transform = MHS.MakeChatTransformers(eventSet, surnameSet)
 end
 
 -- Schedules one pass on the next tick (after Blizzard has finished rendering).
 -- Multiple calls in the same tick are coalesced.
-function HSS.ScheduleChatPass()
-    if passScheduled or not predicate or not HSS.FeatureEnabled("chat") then
+function MHS.ScheduleChatPass()
+    if passScheduled or not predicate or not MHS.FeatureEnabled("chat") then
         return
     end
 
@@ -178,8 +178,8 @@ function HSS.ScheduleChatPass()
     end
 
     passScheduled = true
-    local ok = HSS.Try("chat", C_Timer.After, 0, function()
-        HSS.Try("chat", RunPass) -- RunPass clears passScheduled first thing
+    local ok = MHS.Try("chat", C_Timer.After, 0, function()
+        MHS.Try("chat", RunPass) -- RunPass clears passScheduled first thing
     end)
 
     if not ok then

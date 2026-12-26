@@ -1,4 +1,4 @@
-local _, HSS = ...
+local _, MHS = ...
 
 -- Pet/owner titles in the mouseover tooltip.
 --
@@ -7,18 +7,18 @@ local _, HSS = ...
 --
 -- Nothing here touches WoW globals at load time (testable with plain Lua).
 
-local IsSecret = HSS.IsSecret
+local IsSecret = MHS.IsSecret
 
 local RECENT_MAX = 6
 
-HSS.tooltipStats = {
+MHS.tooltipStats = {
     registered = false, -- handler installed on the UnitOwner line
     rewritten = 0,      -- title lines actually rewritten
-    recent = {},        -- recent possessive-looking lines, for /hss debug titles
+    recent = {},        -- recent possessive-looking lines, for /mhmmhss debug titles
 }
 
 local function Remember(before, after)
-    local recent = HSS.tooltipStats.recent
+    local recent = MHS.tooltipStats.recent
     recent[#recent + 1] = { before = before, after = after }
     if #recent > RECENT_MAX then
         table.remove(recent, 1)
@@ -36,18 +36,18 @@ local function RewriteLine(lineData)
         return
     end
 
-    local result = HSS.StripSurnameInTitle(text, HSS.surnameSet)
+    local result = MHS.StripSurnameInTitle(text, MHS.surnameSet)
     Remember(text, result ~= text and result or nil)
 
     if result ~= text then
         lineData.leftText = result
-        HSS.tooltipStats.rewritten = HSS.tooltipStats.rewritten + 1
+        MHS.tooltipStats.rewritten = MHS.tooltipStats.rewritten + 1
     end
 end
 
 -- Returns true if the handler is registered. Never throws.
-function HSS.InstallTooltipHook()
-    local stats = HSS.tooltipStats
+function MHS.InstallTooltipHook()
+    local stats = MHS.tooltipStats
     if stats.registered then
         return true
     end
@@ -62,22 +62,22 @@ function HSS.InstallTooltipHook()
         return false
     end
 
-    stats.registered = HSS.Try("tooltip", TooltipDataProcessor.AddLinePreCall,
+    stats.registered = MHS.Try("tooltip", TooltipDataProcessor.AddLinePreCall,
         Enum.TooltipDataLineType.UnitOwner,
         function(_, lineData)
-            HSS.Try("tooltip", RewriteLine, lineData)
+            MHS.Try("tooltip", RewriteLine, lineData)
         end)
 
     return stats.registered
 end
 
--- /hss debug titles: what the tooltip handler has seen. `out` is a print
+-- /mhmmhss debug titles: what the tooltip handler has seen. `out` is a print
 -- function. (The overhead name above a unit is drawn by the game engine and
 -- is not reachable from an addon, so there is nothing to dump for it.)
-function HSS.DumpTitles(out)
+function MHS.DumpTitles(out)
     out("titles debug")
 
-    local tooltip = HSS.tooltipStats
+    local tooltip = MHS.tooltipStats
     out("  tooltip: registered=" .. tostring(tooltip.registered) .. " rewritten=" .. tooltip.rewritten)
     if #tooltip.recent == 0 then
         out("  tooltip: no possessive-looking lines seen yet (hover a pet, then run this again)")
