@@ -1,6 +1,6 @@
 local ADDON_NAME, MHS = ...
 
-local VERSION = "0.6.0"
+local VERSION = "0.6.1"
 local PREFIX = "|cff33ff99Mhmm Hide Surnames|r "
 
 local IsSecret = MHS.IsSecret

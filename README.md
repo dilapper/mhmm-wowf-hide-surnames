@@ -1,3 +1,5 @@
+<img src="icon.png" alt="Mhmm Hide Surnames icon" width="128">
+
 # Mhmm Hide Surnames
 
 Hides **chosen** surnames from nameplates, unit frames, pet titles in
