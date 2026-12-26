@@ -1,4 +1,4 @@
-local _, HSS = ...
+local _, MHS = ...
 
 -- Chat pane of the Guild & Communities window (the pane only: never the member
 -- roster, the guild name, or names inside message text).
@@ -11,7 +11,7 @@ local _, HSS = ...
 --
 -- Nothing here touches WoW globals at load time (testable with plain Lua).
 
-local IsSecret = HSS.IsSecret
+local IsSecret = MHS.IsSecret
 
 local MESSAGE_EVENTS = {
     "CLUB_MESSAGE_ADDED",
@@ -19,7 +19,7 @@ local MESSAGE_EVENTS = {
     "CLUB_MESSAGE_UPDATED",
 }
 
-HSS.communitiesStats = {
+MHS.communitiesStats = {
     found = false,
     passes = 0,
     rewritten = 0,
@@ -39,7 +39,7 @@ local function HasTransform(object)
 end
 
 -- The pane's message frame, or nil.
-function HSS.FindCommunitiesMessageFrame()
+function MHS.FindCommunitiesMessageFrame()
     local window = _G.CommunitiesFrame
     if type(window) ~= "table" or IsForbidden(window) then
         return nil
@@ -60,22 +60,22 @@ end
 -- TransformMessages callbacks. These lines don't come from CHAT_MSG_* events,
 -- so there is no channel to look at: the window follows the Guild checkbox.
 local function ShouldTransform(message)
-    return HSS.IsChannelEnabled("GUILD")
+    return MHS.IsChannelEnabled("GUILD")
         and not IsSecret(message)
         and type(message) == "string"
         and message:find("|H", 1, true) ~= nil
 end
 
 local function predicate(...)
-    local ok, result = HSS.Try("communities", ShouldTransform, ...)
+    local ok, result = MHS.Try("communities", ShouldTransform, ...)
     return ok and result == true
 end
 
 local function transform(message, ...)
-    local ok, result = HSS.Try("communities", HSS.StripSurnameInCommunityLinks, message, HSS.surnameSet)
+    local ok, result = MHS.Try("communities", MHS.StripSurnameInCommunityLinks, message, MHS.surnameSet)
     if ok and type(result) == "string" and not IsSecret(result) then
         if result ~= message then
-            HSS.communitiesStats.rewritten = HSS.communitiesStats.rewritten + 1
+            MHS.communitiesStats.rewritten = MHS.communitiesStats.rewritten + 1
         end
         return result, ...
     end
@@ -88,12 +88,12 @@ local passScheduled = false
 local function RunPass()
     passScheduled = false
 
-    if not HSS.FeatureEnabled("communities") then
+    if not MHS.FeatureEnabled("communities") then
         return
     end
 
-    local stats = HSS.communitiesStats
-    local frame = HSS.FindCommunitiesMessageFrame()
+    local stats = MHS.communitiesStats
+    local frame = MHS.FindCommunitiesMessageFrame()
     stats.found = frame ~= nil
 
     if not frame then
@@ -101,13 +101,13 @@ local function RunPass()
     end
 
     stats.passes = stats.passes + 1
-    HSS.Try("communities", frame.TransformMessages, frame, predicate, transform)
+    MHS.Try("communities", frame.TransformMessages, frame, predicate, transform)
 end
 
 -- One pass on the next tick (after Blizzard has rendered); calls in the same
 -- tick are coalesced. Never throws.
-function HSS.ScheduleCommunitiesPass()
-    if passScheduled or not HSS.FeatureEnabled("communities") then
+function MHS.ScheduleCommunitiesPass()
+    if passScheduled or not MHS.FeatureEnabled("communities") then
         return
     end
 
@@ -116,8 +116,8 @@ function HSS.ScheduleCommunitiesPass()
     end
 
     passScheduled = true
-    local ok = HSS.Try("communities", C_Timer.After, 0, function()
-        HSS.Try("communities", RunPass) -- RunPass clears passScheduled first thing
+    local ok = MHS.Try("communities", C_Timer.After, 0, function()
+        MHS.Try("communities", RunPass) -- RunPass clears passScheduled first thing
     end)
 
     if not ok then
@@ -125,7 +125,7 @@ function HSS.ScheduleCommunitiesPass()
     end
 end
 
-function HSS.IsCommunitiesEvent(event)
+function MHS.IsCommunitiesEvent(event)
     for _, name in ipairs(MESSAGE_EVENTS) do
         if name == event then
             return true
@@ -137,8 +137,8 @@ end
 -- Registers each event on `eventFrame` separately. An unknown event name makes
 -- RegisterEvent raise an error, so each call is protected on its own and a
 -- rejected name is only recorded (it does not count toward the breaker).
-function HSS.RegisterCommunitiesEvents(eventFrame)
-    local stats = HSS.communitiesStats
+function MHS.RegisterCommunitiesEvents(eventFrame)
+    local stats = MHS.communitiesStats
     for _, event in ipairs(MESSAGE_EVENTS) do
         if pcall(eventFrame.RegisterEvent, eventFrame, event) then
             stats.registered[#stats.registered + 1] = event
@@ -150,8 +150,8 @@ end
 
 -- Hooks the window's OnShow once it exists (also catches history re-added when
 -- the window is reopened). Safe to call repeatedly; never throws through Try.
-function HSS.HookCommunitiesWindow()
-    local stats = HSS.communitiesStats
+function MHS.HookCommunitiesWindow()
+    local stats = MHS.communitiesStats
     local window = _G.CommunitiesFrame
 
     if stats.shownHooked or type(window) ~= "table" or IsForbidden(window)
@@ -161,9 +161,9 @@ function HSS.HookCommunitiesWindow()
     end
 
     window:HookScript("OnShow", function()
-        HSS.ScheduleCommunitiesPass()
+        MHS.ScheduleCommunitiesPass()
     end)
     stats.shownHooked = true
-    HSS.ScheduleCommunitiesPass()
+    MHS.ScheduleCommunitiesPass()
     return true
 end

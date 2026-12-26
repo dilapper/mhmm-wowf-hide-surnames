@@ -1,28 +1,28 @@
-local _, HSS = ...
+local _, MHS = ...
 
 -- Saved settings and the live lookup sets the rest of the addon reads.
 -- Pure Lua (no frame APIs), so it can be tested with a plain interpreter.
 --
--- Config.lua holds first-run defaults. After that HideSomeSurnamesDB is the
+-- Config.lua holds first-run defaults. After that MhmmHideSurnamesDB is the
 -- source of truth. Loading never throws: bad saved data falls back to defaults.
 
 local MAX_SURNAMES = 20
 local MAX_LENGTH = 32
 
-HSS.MAX_SURNAMES = MAX_SURNAMES
+MHS.MAX_SURNAMES = MAX_SURNAMES
 
 -- Live tables. They are created once and only ever mutated in place, so the
 -- frame hooks and chat closures that captured them always see current values.
-HSS.surnameSet = {}
-HSS.chatEventSet = {}
+MHS.surnameSet = {}
+MHS.chatEventSet = {}
 
-HSS.db = nil
+MHS.db = nil
 
 -- The first-run defaults passed to LoadSettings; what ResetSettings goes back to.
 local savedDefaults = nil
 
 -- Called after any change (UI/slash) so the game-facing layer can refresh.
-HSS.onSettingsChanged = nil
+MHS.onSettingsChanged = nil
 
 local function Clear(t)
     for key in pairs(t) do
@@ -31,7 +31,7 @@ local function Clear(t)
 end
 
 local function IsKnownChannel(channel)
-    for _, known in ipairs(HSS.CHAT_CHANNELS) do
+    for _, known in ipairs(MHS.CHAT_CHANNELS) do
         if known == channel then
             return true
         end
@@ -40,7 +40,7 @@ local function IsKnownChannel(channel)
 end
 
 -- Returns true, cleanedSurname  or  false, reason.
-function HSS.NormalizeSurname(input)
+function MHS.NormalizeSurname(input)
     if type(input) ~= "string" then
         return false, "that isn't text"
     end
@@ -65,7 +65,7 @@ end
 
 local function IndexOfSurname(surname)
     local lowered = surname:lower()
-    for index, existing in ipairs(HSS.db.surnames) do
+    for index, existing in ipairs(MHS.db.surnames) do
         if existing:lower() == lowered then
             return index
         end
@@ -75,8 +75,8 @@ end
 
 -- Rebuilds the live sets from the saved settings.
 local function RebuildLive()
-    HSS.BuildSurnameSet(HSS.db and HSS.db.surnames, HSS.surnameSet)
-    HSS.FillChatEventSet(HSS.chatEventSet, HSS.db and HSS.db.chatChannels)
+    MHS.BuildSurnameSet(MHS.db and MHS.db.surnames, MHS.surnameSet)
+    MHS.FillChatEventSet(MHS.chatEventSet, MHS.db and MHS.db.chatChannels)
 end
 
 local function DefaultChannel(defaults, channel)
@@ -87,8 +87,8 @@ end
 
 local function Changed()
     RebuildLive()
-    if HSS.onSettingsChanged then
-        HSS.Try("ui", HSS.onSettingsChanged)
+    if MHS.onSettingsChanged then
+        MHS.Try("ui", MHS.onSettingsChanged)
     end
 end
 
@@ -100,19 +100,19 @@ local function SeedFromDefaults(db, defaults)
     db.chatChannels = {}
 
     for _, surname in ipairs((defaults and defaults.surnames) or {}) do
-        local ok, cleaned = HSS.NormalizeSurname(surname)
+        local ok, cleaned = MHS.NormalizeSurname(surname)
         if ok and #db.surnames < MAX_SURNAMES then
             db.surnames[#db.surnames + 1] = cleaned
         end
     end
 
-    for _, channel in ipairs(HSS.CHAT_CHANNELS) do
+    for _, channel in ipairs(MHS.CHAT_CHANNELS) do
         db.chatChannels[channel] = DefaultChannel(defaults, channel)
     end
 end
 
--- Validates saved data and returns the table to store as HideSomeSurnamesDB.
-function HSS.LoadSettings(db, defaults)
+-- Validates saved data and returns the table to store as MhmmHideSurnamesDB.
+function MHS.LoadSettings(db, defaults)
     savedDefaults = defaults
 
     if type(db) ~= "table" then
@@ -125,7 +125,7 @@ function HSS.LoadSettings(db, defaults)
     else
         local cleanList, seen = {}, {}
         for _, value in ipairs(db.surnames) do
-            local ok, cleaned = HSS.NormalizeSurname(value)
+            local ok, cleaned = MHS.NormalizeSurname(value)
             if ok and not seen[cleaned:lower()] and #cleanList < MAX_SURNAMES then
                 seen[cleaned:lower()] = true
                 cleanList[#cleanList + 1] = cleaned
@@ -135,7 +135,7 @@ function HSS.LoadSettings(db, defaults)
 
         local channels = type(db.chatChannels) == "table" and db.chatChannels or {}
         local cleanChannels = {}
-        for _, channel in ipairs(HSS.CHAT_CHANNELS) do
+        for _, channel in ipairs(MHS.CHAT_CHANNELS) do
             if type(channels[channel]) == "boolean" then
                 cleanChannels[channel] = channels[channel]
             else
@@ -145,33 +145,33 @@ function HSS.LoadSettings(db, defaults)
         db.chatChannels = cleanChannels
     end
 
-    HSS.db = db
+    MHS.db = db
     RebuildLive()
     return db
 end
 
 -- The surnames in display order (a copy; safe to hold on to).
-function HSS.GetSurnameList()
+function MHS.GetSurnameList()
     local list = {}
-    if HSS.db then
-        for _, surname in ipairs(HSS.db.surnames) do
+    if MHS.db then
+        for _, surname in ipairs(MHS.db.surnames) do
             list[#list + 1] = surname
         end
     end
     return list
 end
 
-function HSS.IsChannelEnabled(channel)
-    return HSS.db ~= nil and HSS.db.chatChannels[channel] == true
+function MHS.IsChannelEnabled(channel)
+    return MHS.db ~= nil and MHS.db.chatChannels[channel] == true
 end
 
 -- Returns true, surname  or  false, reason.
-function HSS.AddSurname(input)
-    if not HSS.db then
+function MHS.AddSurname(input)
+    if not MHS.db then
         return false, "settings aren't loaded yet"
     end
 
-    local ok, surname = HSS.NormalizeSurname(input)
+    local ok, surname = MHS.NormalizeSurname(input)
     if not ok then
         return false, surname
     end
@@ -180,18 +180,18 @@ function HSS.AddSurname(input)
         return false, surname .. " is already in the list"
     end
 
-    if #HSS.db.surnames >= MAX_SURNAMES then
+    if #MHS.db.surnames >= MAX_SURNAMES then
         return false, "the list is full (" .. MAX_SURNAMES .. " surnames)"
     end
 
-    HSS.db.surnames[#HSS.db.surnames + 1] = surname
+    MHS.db.surnames[#MHS.db.surnames + 1] = surname
     Changed()
     return true, surname
 end
 
 -- Returns true, surname  or  false, reason.
-function HSS.RemoveSurname(input)
-    if not HSS.db then
+function MHS.RemoveSurname(input)
+    if not MHS.db then
         return false, "settings aren't loaded yet"
     end
 
@@ -205,29 +205,29 @@ function HSS.RemoveSurname(input)
         return false, (wanted ~= "" and wanted or "that") .. " isn't in the list"
     end
 
-    local removed = table.remove(HSS.db.surnames, index)
+    local removed = table.remove(MHS.db.surnames, index)
     Changed()
     return true, removed
 end
 
 -- Only the known channels can be switched; anything else (whisper, instance
 -- chat, ...) is rejected so it can never be enabled.
-function HSS.SetChannel(channel, enabled)
-    if not HSS.db or not IsKnownChannel(channel) then
+function MHS.SetChannel(channel, enabled)
+    if not MHS.db or not IsKnownChannel(channel) then
         return false
     end
 
-    HSS.db.chatChannels[channel] = enabled == true
+    MHS.db.chatChannels[channel] = enabled == true
     Changed()
     return true
 end
 
-function HSS.ResetSettings()
-    if not HSS.db then
+function MHS.ResetSettings()
+    if not MHS.db then
         return false
     end
 
-    SeedFromDefaults(HSS.db, savedDefaults)
+    SeedFromDefaults(MHS.db, savedDefaults)
     Changed()
     return true
 end

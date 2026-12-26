@@ -2,8 +2,8 @@
 ## Title: Mhmm Hide Surnames
 ## Notes: Hides chosen shared surnames (editable in-game) from nameplates, unit frames, pet titles in tooltips and say/party/guild/officer chat. Other players' surnames stay visible. A WoW Forever Addon created by and for the Mhmm Guild, developed using AI. These Addons are simple, lightweight and QOL.
 ## Author: dilapper
-## Version: 0.5.1
-## SavedVariables: HideSomeSurnamesDB
+## Version: 0.6.0
+## SavedVariables: MhmmHideSurnamesDB
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
 
 Config.lua
@@ -13,4 +13,4 @@ Settings.lua
 UI.lua
 Tooltip.lua
 Communities.lua
-HideSomeSurnames.lua
+MhmmHideSurnames.lua

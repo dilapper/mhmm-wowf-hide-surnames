@@ -1,4 +1,4 @@
-local _, HSS = ...
+local _, MHS = ...
 
 -- Pure name logic. Deliberately uses no WoW frame APIs so it can be tested
 -- with a plain Lua interpreter (see tests/strip_spec.lua).
@@ -7,12 +7,12 @@ local function IsSecret(value)
     return issecretvalue ~= nil and issecretvalue(value) or false
 end
 
-HSS.IsSecret = IsSecret
+MHS.IsSecret = IsSecret
 
 -- Turns { "Mhmm", "Other" } into a lowercase lookup set. With `into`, that table
 -- is cleared and refilled in place, so anything already holding it sees the
 -- change.
-function HSS.BuildSurnameSet(list, into)
+function MHS.BuildSurnameSet(list, into)
     local set = into or {}
     if into then
         for key in pairs(into) do
@@ -29,7 +29,7 @@ end
 
 -- "Dave Mhmm" -> "Dave" when "mhmm" is in the set; anything else is returned
 -- unchanged. A cross-realm suffix is kept: "Dave Mhmm-Realm" -> "Dave-Realm".
-function HSS.StripSurname(fullName, surnameSet)
+function MHS.StripSurname(fullName, surnameSet)
     if IsSecret(fullName) or type(fullName) ~= "string" then
         return fullName
     end
@@ -55,7 +55,7 @@ end
 --   |Hplayer:Dave Mhmm:...|h[Dave Mhmm]|h  ->  |Hplayer:Dave Mhmm:...|h[Dave]|h
 -- The link payload (what click-to-whisper reads) is never modified. Running it
 -- twice gives the same result as running it once.
-function HSS.StripSurnameInLinks(message, surnameSet)
+function MHS.StripSurnameInLinks(message, surnameSet)
     if IsSecret(message) or type(message) ~= "string" then
         return message
     end
@@ -78,7 +78,7 @@ function HSS.StripSurnameInLinks(message, surnameSet)
         end
 
         for _, candidate in ipairs(candidates) do
-            local short = HSS.StripSurname(candidate, surnameSet)
+            local short = MHS.StripSurname(candidate, surnameSet)
             if short ~= candidate then
                 local s, e = visible:find(candidate, 1, true)
                 if s then
@@ -99,7 +99,7 @@ end
 -- rewritten (any link type); the payload (what click-to-whisper reads) is never
 -- touched, and names typed inside a message are left alone. Idempotent; nil /
 -- non-string / secret input is returned unchanged.
-function HSS.StripSurnameInCommunityLinks(message, surnameSet)
+function MHS.StripSurnameInCommunityLinks(message, surnameSet)
     if IsSecret(message) or type(message) ~= "string" or not message:find("|H", 1, true) then
         return message
     end
@@ -113,7 +113,7 @@ function HSS.StripSurnameInCommunityLinks(message, surnameSet)
             return nil -- other markup inside the link: leave it exactly as it was
         end
 
-        local short = HSS.StripSurname(name, surnameSet)
+        local short = MHS.StripSurname(name, surnameSet)
         if short == name then
             return nil
         end
@@ -129,7 +129,7 @@ end
 -- unit or UI element it came from. Only rewrites when the surname is in the
 -- set; everything else (other surnames, guild tags, already-short titles,
 -- non-strings, secret values) is returned unchanged.
-function HSS.StripSurnameInTitle(text, surnameSet)
+function MHS.StripSurnameInTitle(text, surnameSet)
     if IsSecret(text) or type(text) ~= "string" then
         return text
     end
@@ -161,13 +161,13 @@ end
 -- SAFETY
 -- ============================================================
 -- Rule: if we can't hide a surname, the surname stays visible. Nothing we hand
--- to the game may throw. Entry points go through HSS.Try; a feature that fails
+-- to the game may throw. Entry points go through MHS.Try; a feature that fails
 -- MAX_FAILURES times switches itself off for the session.
 
 local MAX_FAILURES = 3
 local features = {}
 
-function HSS.GetFeatureState(name)
+function MHS.GetFeatureState(name)
     local state = features[name]
     if not state then
         state = { failures = 0, disabled = false, lastError = nil }
@@ -176,17 +176,17 @@ function HSS.GetFeatureState(name)
     return state
 end
 
-function HSS.FeatureEnabled(name)
-    return not HSS.GetFeatureState(name).disabled
+function MHS.FeatureEnabled(name)
+    return not MHS.GetFeatureState(name).disabled
 end
 
 -- Optional hook so the UI layer can tell the user a feature switched off.
-HSS.onFeatureDisabled = nil
+MHS.onFeatureDisabled = nil
 
 -- Calls fn(...) in protected mode. Returns ok, result (single result).
 -- Failures are counted against `feature` and never propagate.
-function HSS.Try(feature, fn, ...)
-    local state = HSS.GetFeatureState(feature)
+function MHS.Try(feature, fn, ...)
+    local state = MHS.GetFeatureState(feature)
     if state.disabled then
         return false
     end
@@ -201,8 +201,8 @@ function HSS.Try(feature, fn, ...)
 
     if state.failures >= MAX_FAILURES then
         state.disabled = true
-        if HSS.onFeatureDisabled then
-            pcall(HSS.onFeatureDisabled, feature, state.lastError)
+        if MHS.onFeatureDisabled then
+            pcall(MHS.onFeatureDisabled, feature, state.lastError)
         end
     end
 

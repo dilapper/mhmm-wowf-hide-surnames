@@ -1,29 +1,29 @@
-local ADDON_NAME, HSS = ...
+local ADDON_NAME, MHS = ...
 
-local VERSION = "0.5.1"
+local VERSION = "0.6.0"
 local PREFIX = "|cff33ff99Mhmm Hide Surnames|r "
 
-local IsSecret = HSS.IsSecret
+local IsSecret = MHS.IsSecret
 
 -- Live sets owned by Settings.lua. They start empty (nothing is hidden) and are
 -- filled from the saved settings at ADDON_LOADED; edits update them in place.
-local surnameSet = HSS.surnameSet
+local surnameSet = MHS.surnameSet
 
 local function Print(msg)
     print(PREFIX .. msg)
 end
 
 -- Safety rule for this whole file: if we can't hide a surname, it stays
--- visible. Everything handed to the game goes through HSS.Try, and a feature
+-- visible. Everything handed to the game goes through MHS.Try, and a feature
 -- that keeps failing switches itself off (see Core.lua).
 
-HSS.onFeatureDisabled = function(feature)
+MHS.onFeatureDisabled = function(feature)
     if feature == "ui" then
         Print("|cffff5555the settings panel switched off after repeated errors.|r "
-            .. "Use /hss add, /hss remove and /hss list instead.")
+            .. "Use /mhmmhss add, /mhmmhss remove and /mhmmhss list instead.")
     else
         Print("|cffff5555" .. feature .. " hiding switched off after repeated errors;|r "
-            .. "names are shown in full. Run /hss debug for details.")
+            .. "names are shown in full. Run /mhmmhss debug for details.")
     end
 end
 
@@ -66,14 +66,14 @@ local function UpdateFrameName(frame)
         return
     end
 
-    local display = HSS.StripSurname(fullName, surnameSet)
+    local display = MHS.StripSurname(fullName, surnameSet)
     if display ~= fullName then
         nameRegion:SetText(display)
     end
 end
 
 local function SafeUpdateFrameName(frame)
-    HSS.Try("frames", UpdateFrameName, frame)
+    MHS.Try("frames", UpdateFrameName, frame)
 end
 
 local hookTargets = {
@@ -111,9 +111,9 @@ local function RefreshVisibleFrames()
     end
 end
 
-HSS.onSettingsChanged = function()
-    HSS.ScheduleChatPass()
-    HSS.ScheduleCommunitiesPass()
+MHS.onSettingsChanged = function()
+    MHS.ScheduleChatPass()
+    MHS.ScheduleCommunitiesPass()
     RefreshVisibleFrames()
 end
 
@@ -130,28 +130,28 @@ events:RegisterEvent("PLAYER_ENTERING_WORLD")
 -- raid, ...). Which of them actually act is decided live by the event set.
 do
     local all = {}
-    for _, channel in ipairs(HSS.CHAT_CHANNELS) do
+    for _, channel in ipairs(MHS.CHAT_CHANNELS) do
         all[channel] = true
     end
-    for _, event in ipairs(HSS.ChatEventList(all)) do
+    for _, event in ipairs(MHS.ChatEventList(all)) do
         events:RegisterEvent(event)
     end
 end
 
 -- Guild & Communities window chat: each event is registered separately because
 -- an unknown event name raises an error (see Communities.lua).
-HSS.RegisterCommunitiesEvents(events)
+MHS.RegisterCommunitiesEvents(events)
 
 local function LoadSavedSettings()
-    local defaults = { surnames = HSS.surnames, chatChannels = HSS.chatChannels }
-    local saved = _G.HideSomeSurnamesDB
+    local defaults = { surnames = MHS.surnames, chatChannels = MHS.chatChannels }
+    local saved = _G.MhmmHideSurnamesDB
 
-    local ok, db = HSS.Try("startup", HSS.LoadSettings, saved, defaults)
+    local ok, db = MHS.Try("startup", MHS.LoadSettings, saved, defaults)
     if ok and type(db) == "table" then
-        _G.HideSomeSurnamesDB = db
+        _G.MhmmHideSurnamesDB = db
     else
         -- Unusable saved data: run on the defaults for this session.
-        HSS.Try("startup", HSS.LoadSettings, nil, defaults)
+        MHS.Try("startup", MHS.LoadSettings, nil, defaults)
     end
 end
 
@@ -168,30 +168,30 @@ local function OnLogin()
     if #missing > 0 then
         Print("|cffff5555warning:|r Blizzard function(s) not found: "
             .. table.concat(missing, ", ")
-            .. ". Some names may not be shortened. Run /hss debug.")
+            .. ". Some names may not be shortened. Run /mhmmhss debug.")
     end
 
-    HSS.InitChat(HSS.chatEventSet, surnameSet)
+    MHS.InitChat(MHS.chatEventSet, surnameSet)
 
-    if HSS.HasChatTransformApi() then
-        HSS.ScheduleChatPass() -- chat history restored at login
+    if MHS.HasChatTransformApi() then
+        MHS.ScheduleChatPass() -- chat history restored at login
     else
         Print("|cffff5555warning:|r chat API not found; chat names will be shown in full. "
-            .. "Run /hss debug.")
+            .. "Run /mhmmhss debug.")
     end
 
-    if not HSS.InstallTooltipHook() then
+    if not MHS.InstallTooltipHook() then
         Print("|cffff5555warning:|r tooltip API not found; pet titles in tooltips will be shown "
-            .. "in full. Run /hss debug titles.")
+            .. "in full. Run /mhmmhss debug titles.")
     end
 
-    if not HSS.BuildOptions() then
+    if not MHS.BuildOptions() then
         Print("The settings panel isn't available on this client; "
-            .. "use /hss add, /hss remove and /hss list.")
+            .. "use /mhmmhss add, /mhmmhss remove and /mhmmhss list.")
     end
 
     -- The Communities window may already exist, or load later (see ADDON_LOADED).
-    HSS.Try("communities", HSS.HookCommunitiesWindow)
+    MHS.Try("communities", MHS.HookCommunitiesWindow)
 end
 
 events:SetScript("OnEvent", function(_, event, arg1)
@@ -199,14 +199,14 @@ events:SetScript("OnEvent", function(_, event, arg1)
         if arg1 == ADDON_NAME then
             LoadSavedSettings()
         elseif arg1 == "Blizzard_Communities" then
-            HSS.Try("communities", HSS.HookCommunitiesWindow)
+            MHS.Try("communities", MHS.HookCommunitiesWindow)
         end
     elseif event == "PLAYER_LOGIN" then
-        HSS.Try("startup", OnLogin)
-    elseif HSS.IsCommunitiesEvent(event) then
-        HSS.ScheduleCommunitiesPass() -- already failure-proof
+        MHS.Try("startup", OnLogin)
+    elseif MHS.IsCommunitiesEvent(event) then
+        MHS.ScheduleCommunitiesPass() -- already failure-proof
     else
-        HSS.ScheduleChatPass() -- chat events and PLAYER_ENTERING_WORLD; already failure-proof
+        MHS.ScheduleChatPass() -- chat events and PLAYER_ENTERING_WORLD; already failure-proof
     end
 end)
 
@@ -217,21 +217,21 @@ end)
 local function Status()
     Print("v" .. VERSION)
 
-    local list = HSS.GetSurnameList()
-    print("Hiding surname(s): " .. (#list > 0 and table.concat(list, ", ") or "(none)"))
+    local list = MHS.GetSurnameList()
+    print(PREFIX .. "Hiding surname(s): " .. (#list > 0 and table.concat(list, ", ") or "(none)"))
 
     local channels = {}
-    for _, channel in ipairs(HSS.CHAT_CHANNELS) do
-        if HSS.IsChannelEnabled(channel) then
+    for _, channel in ipairs(MHS.CHAT_CHANNELS) do
+        if MHS.IsChannelEnabled(channel) then
             channels[#channels + 1] = channel:lower()
         end
     end
     print("In chat: " .. (#channels > 0 and table.concat(channels, ", ") or "(none)")
         .. " (plus nameplates, unit frames, pet titles in tooltips and the Guild & Communities chat pane)")
 
-    print("|cffffff00/hss config|r - open settings    |cffffff00/hss add <surname>|r    "
-        .. "|cffffff00/hss remove <surname>|r    |cffffff00/hss list|r    "
-        .. "|cffffff00/hss reset|r    |cffffff00/hss debug|r")
+    print("|cffffff00/mhmmhss config|r - open settings    |cffffff00/mhmmhss add <surname>|r    "
+        .. "|cffffff00/mhmmhss remove <surname>|r    |cffffff00/mhmmhss list|r    "
+        .. "|cffffff00/mhmmhss reset|r    |cffffff00/mhmmhss debug|r")
 end
 
 local function Debug()
@@ -242,8 +242,8 @@ local function Debug()
         .. " interface " .. tostring(interface) .. " (TOC says 16001)")
 
     print("  issecretvalue available: " .. tostring(issecretvalue ~= nil))
-    print("  saved settings loaded: " .. tostring(HSS.db ~= nil))
-    print("  settings panel registered via: " .. tostring(HSS.ui and HSS.ui.api or "none"))
+    print("  saved settings loaded: " .. tostring(MHS.db ~= nil))
+    print("  settings panel registered via: " .. tostring(MHS.ui and MHS.ui.api or "none"))
 
     print("  -- frames --")
     for _, funcName in ipairs(hookTargets) do
@@ -258,21 +258,21 @@ local function Debug()
             print("  target name is a secret value")
         else
             print("  target: '" .. tostring(raw) .. "' -> '"
-                .. tostring(HSS.StripSurname(raw, surnameSet)) .. "'")
+                .. tostring(MHS.StripSurname(raw, surnameSet)) .. "'")
         end
     else
         print("  no target selected (target a player and run again)")
     end
 
     print("  -- chat --")
-    local stats = HSS.chatStats
+    local stats = MHS.chatStats
     local active = {}
-    for event in pairs(HSS.chatEventSet) do
+    for event in pairs(MHS.chatEventSet) do
         active[#active + 1] = event
     end
     table.sort(active)
     print("  active events: " .. (#active > 0 and table.concat(active, ", ") or "(none)"))
-    print("  TransformMessages + C_Timer available: " .. tostring(HSS.HasChatTransformApi()))
+    print("  TransformMessages + C_Timer available: " .. tostring(MHS.HasChatTransformApi()))
     print("  passes=" .. stats.passes .. " linesSeen=" .. stats.seen
         .. " rewritten=" .. stats.transformed
         .. " skippedNoEvent=" .. stats.noEvent
@@ -282,12 +282,12 @@ local function Debug()
     end
 
     print("  -- pet titles --")
-    print("  tooltip handler registered: " .. tostring(HSS.tooltipStats.registered)
-        .. " rewritten=" .. HSS.tooltipStats.rewritten
-        .. "  (details: /hss debug titles)")
+    print("  tooltip handler registered: " .. tostring(MHS.tooltipStats.registered)
+        .. " rewritten=" .. MHS.tooltipStats.rewritten
+        .. "  (details: /mhmmhss debug titles)")
 
     print("  -- guild & communities chat pane --")
-    local cstats = HSS.communitiesStats
+    local cstats = MHS.communitiesStats
     print("  window message frame found: " .. tostring(cstats.found)
         .. "  passes=" .. cstats.passes .. " rewritten=" .. cstats.rewritten
         .. " windowHooked=" .. tostring(cstats.shownHooked))
@@ -297,7 +297,7 @@ local function Debug()
 
     print("  -- safety --")
     for _, name in ipairs({ "frames", "chat", "tooltip", "communities", "ui", "startup" }) do
-        local state = HSS.GetFeatureState(name)
+        local state = MHS.GetFeatureState(name)
         print("  " .. name .. ": failures=" .. state.failures
             .. " disabled=" .. tostring(state.disabled)
             .. (state.lastError and (" lastError=" .. state.lastError) or ""))
@@ -311,37 +311,37 @@ local function HandleSlash(msg)
 
     if command == "debug" then
         if argument:lower() == "titles" then
-            HSS.DumpTitles(print)
+            MHS.DumpTitles(print)
         else
             Debug()
         end
     elseif command == "config" or command == "options" then
-        if not HSS.OpenOptions() then
-            Print("The settings panel isn't available; use /hss add, /hss remove and /hss list.")
+        if not MHS.OpenOptions() then
+            Print("The settings panel isn't available; use /mhmmhss add, /mhmmhss remove and /mhmmhss list.")
         end
     elseif command == "add" then
-        local ok, result = HSS.AddSurname(argument)
+        local ok, result = MHS.AddSurname(argument)
         Print(ok and ("now hiding the surname " .. result .. ".")
             or ("|cffff5555couldn't add:|r " .. tostring(result) .. "."))
     elseif command == "remove" then
-        local ok, result = HSS.RemoveSurname(argument)
+        local ok, result = MHS.RemoveSurname(argument)
         Print(ok and ("no longer hiding " .. result .. ".")
             or ("|cffff5555couldn't remove:|r " .. tostring(result) .. "."))
     elseif command == "list" then
-        local list = HSS.GetSurnameList()
+        local list = MHS.GetSurnameList()
         Print("hiding: " .. (#list > 0 and table.concat(list, ", ") or "(none)"))
     elseif command == "reset" then
-        Print(HSS.ResetSettings() and "settings reset to the defaults in Config.lua."
+        Print(MHS.ResetSettings() and "settings reset to the defaults in Config.lua."
             or "settings aren't loaded yet.")
     else
         Status()
     end
 end
 
-SLASH_HIDESOMESURNAMES1 = "/hss"
-SLASH_HIDESOMESURNAMES2 = "/hidesomesurnames"
+SLASH_MHMMHIDESURNAMES1 = "/mhmmhss"
+SLASH_MHMMHIDESURNAMES2 = "/mhmmsurnames"
 
-SlashCmdList.HIDESOMESURNAMES = function(msg)
+SlashCmdList.MHMMHIDESURNAMES = function(msg)
     local ok, err = pcall(HandleSlash, msg)
     if not ok then
         Print("|cffff5555command failed:|r " .. tostring(err))

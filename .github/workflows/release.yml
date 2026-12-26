@@ -27,7 +27,7 @@ jobs:
 
       - name: Check .toc version matches tag
         run: |
-          toc_version=$(grep -m1 '^## Version:' HideSomeSurnames/HideSomeSurnames.toc | sed 's/^## Version:[[:space:]]*//' | tr -d '\r')
+          toc_version=$(grep -m1 '^## Version:' MhmmHideSurnames/MhmmHideSurnames.toc | sed 's/^## Version:[[:space:]]*//' | tr -d '\r')
           if [ "v$toc_version" != "$TAG" ]; then
             echo "::error::TOC version 'v$toc_version' does not match tag '$TAG'"
             exit 1
@@ -40,7 +40,7 @@ jobs:
           luajit tests/strip_spec.lua
 
       - name: Build addon zip
-        run: zip -r HideSomeSurnames.zip HideSomeSurnames
+        run: zip -r MhmmHideSurnames.zip MhmmHideSurnames
 
       - name: Create GitHub release
-        run: gh release create "$TAG" HideSomeSurnames.zip --title "$TAG" --generate-notes --verify-tag
+        run: gh release create "$TAG" MhmmHideSurnames.zip --title "$TAG" --generate-notes --verify-tag
