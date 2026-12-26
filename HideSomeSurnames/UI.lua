@@ -5,7 +5,7 @@ local _, HSS = ...
 -- raise a Lua error; if the panel can't be built, the slash commands still
 -- work (see HideSomeSurnames.lua).
 
-local PANEL_NAME = "HideSomeSurnames"
+local PANEL_NAME = "Mhmm Hide Surnames"
 
 local CHANNEL_LABELS = {
     SAY     = "Say",
@@ -81,7 +81,7 @@ local function BuildPanel()
 
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
-    title:SetText("HideSomeSurnames")
+    title:SetText("Mhmm Hide Surnames")
 
     local description = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     description:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)

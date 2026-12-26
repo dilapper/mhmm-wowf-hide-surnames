@@ -1,6 +1,6 @@
-# HideSomeSurnames
+# Mhmm Hide Surnames
 
-A WoW: Forever addon that hides **chosen** surnames from nameplates, unit frames, pet titles in
+Hides **chosen** surnames from nameplates, unit frames, pet titles in
 tooltips, and chat (say, party, guild, guild officer, and the Guild & Communities window).
 
 In WoW: Forever every character has a forename and a surname. If your group all
@@ -29,7 +29,7 @@ full name.
 (Don't use "Code > Download ZIP": that bundles the whole repo and the addon folder is nested one level down.)
 
 ## Configure
-In game, open **Esc > Options > AddOns > HideSomeSurnames** (or type `/hss config`):
+In game, open **Esc > Options > AddOns > Mhmm Hide Surnames** (or type `/hss config`):
 
 - **Surnames to hide**: type a surname and press Enter or **Add**; **Remove** takes one off the list (up to 20). The list starts with `Mhmm`; **Remove** it if it isn't your guild's surname.
 - **Chat channels**: tick Say, Party, Guild and/or Guild officer.
@@ -66,3 +66,5 @@ If you're sharing a copy with your own guild, edit `HSS.surnames` there so new i
 1. Bump `## Version:` in `HideSomeSurnames/HideSomeSurnames.toc` (and `VERSION` in `HideSomeSurnames.lua`).
 2. Open a PR, review and merge it, then `git checkout master && git pull && git tag vX.Y.Z && git push origin vX.Y.Z`.
 3. GitHub Actions runs the tests, checks the TOC version matches the tag, zips the addon and publishes the release.
+
+A WoW Forever Addon created by and for the Mhmm Guild, developed using AI. These Addons are simple, lightweight and QOL.
