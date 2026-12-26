@@ -1,7 +1,7 @@
 local ADDON_NAME, HSS = ...
 
 local VERSION = "0.5.0"
-local PREFIX = "|cff33ff99HideSomeSurnames|r "
+local PREFIX = "|cff33ff99Mhmm Hide Surnames|r "
 
 local IsSecret = HSS.IsSecret
 
