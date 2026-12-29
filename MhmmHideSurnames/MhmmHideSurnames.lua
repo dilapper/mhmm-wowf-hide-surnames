@@ -1,6 +1,6 @@
 local ADDON_NAME, MHS = ...
 
-local VERSION = "0.6.1"
+local VERSION = "0.6.2"
 local PREFIX = "|cff33ff99Mhmm Hide Surnames|r "
 
 local IsSecret = MHS.IsSecret
@@ -20,10 +20,10 @@ end
 MHS.onFeatureDisabled = function(feature)
     if feature == "ui" then
         Print("|cffff5555the settings panel switched off after repeated errors.|r "
-            .. "Use /mhmmhss add, /mhmmhss remove and /mhmmhss list instead.")
+            .. "Use /mhmmsurnames add, /mhmmsurnames remove and /mhmmsurnames list instead.")
     else
         Print("|cffff5555" .. feature .. " hiding switched off after repeated errors;|r "
-            .. "names are shown in full. Run /mhmmhss debug for details.")
+            .. "names are shown in full. Run /mhmmsurnames debug for details.")
     end
 end
 
@@ -168,7 +168,7 @@ local function OnLogin()
     if #missing > 0 then
         Print("|cffff5555warning:|r Blizzard function(s) not found: "
             .. table.concat(missing, ", ")
-            .. ". Some names may not be shortened. Run /mhmmhss debug.")
+            .. ". Some names may not be shortened. Run /mhmmsurnames debug.")
     end
 
     MHS.InitChat(MHS.chatEventSet, surnameSet)
@@ -177,17 +177,17 @@ local function OnLogin()
         MHS.ScheduleChatPass() -- chat history restored at login
     else
         Print("|cffff5555warning:|r chat API not found; chat names will be shown in full. "
-            .. "Run /mhmmhss debug.")
+            .. "Run /mhmmsurnames debug.")
     end
 
     if not MHS.InstallTooltipHook() then
         Print("|cffff5555warning:|r tooltip API not found; pet titles in tooltips will be shown "
-            .. "in full. Run /mhmmhss debug titles.")
+            .. "in full. Run /mhmmsurnames debug titles.")
     end
 
     if not MHS.BuildOptions() then
         Print("The settings panel isn't available on this client; "
-            .. "use /mhmmhss add, /mhmmhss remove and /mhmmhss list.")
+            .. "use /mhmmsurnames add, /mhmmsurnames remove and /mhmmsurnames list.")
     end
 
     -- The Communities window may already exist, or load later (see ADDON_LOADED).
@@ -229,9 +229,9 @@ local function Status()
     print("In chat: " .. (#channels > 0 and table.concat(channels, ", ") or "(none)")
         .. " (plus nameplates, unit frames, pet titles in tooltips and the Guild & Communities chat pane)")
 
-    print("|cffffff00/mhmmhss config|r - open settings    |cffffff00/mhmmhss add <surname>|r    "
-        .. "|cffffff00/mhmmhss remove <surname>|r    |cffffff00/mhmmhss list|r    "
-        .. "|cffffff00/mhmmhss reset|r    |cffffff00/mhmmhss debug|r")
+    print("|cffffff00/mhmmsurnames config|r - open settings    |cffffff00/mhmmsurnames add <surname>|r    "
+        .. "|cffffff00/mhmmsurnames remove <surname>|r    |cffffff00/mhmmsurnames list|r    "
+        .. "|cffffff00/mhmmsurnames reset|r    |cffffff00/mhmmsurnames debug|r")
 end
 
 local function Debug()
@@ -284,7 +284,7 @@ local function Debug()
     print("  -- pet titles --")
     print("  tooltip handler registered: " .. tostring(MHS.tooltipStats.registered)
         .. " rewritten=" .. MHS.tooltipStats.rewritten
-        .. "  (details: /mhmmhss debug titles)")
+        .. "  (details: /mhmmsurnames debug titles)")
 
     print("  -- guild & communities chat pane --")
     local cstats = MHS.communitiesStats
@@ -317,7 +317,7 @@ local function HandleSlash(msg)
         end
     elseif command == "config" or command == "options" then
         if not MHS.OpenOptions() then
-            Print("The settings panel isn't available; use /mhmmhss add, /mhmmhss remove and /mhmmhss list.")
+            Print("The settings panel isn't available; use /mhmmsurnames add, /mhmmsurnames remove and /mhmmsurnames list.")
         end
     elseif command == "add" then
         local ok, result = MHS.AddSurname(argument)
@@ -338,8 +338,7 @@ local function HandleSlash(msg)
     end
 end
 
-SLASH_MHMMHIDESURNAMES1 = "/mhmmhss"
-SLASH_MHMMHIDESURNAMES2 = "/mhmmsurnames"
+SLASH_MHMMHIDESURNAMES1 = "/mhmmsurnames"
 
 SlashCmdList.MHMMHIDESURNAMES = function(msg)
     local ok, err = pcall(HandleSlash, msg)
