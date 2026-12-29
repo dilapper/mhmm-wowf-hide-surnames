@@ -1,9 +1,9 @@
 local _, MHS = ...
 
 -- FIRST-RUN DEFAULTS. Surnames and chat channels are edited in-game under
--- Esc > Options > AddOns > MhmmHideSurnames (or /mhmmhss add, /mhmmhss remove) and saved
+-- Esc > Options > AddOns > MhmmHideSurnames (or /mhmmsurnames add, /mhmmsurnames remove) and saved
 -- per account. This file only seeds the very first run, and is what
--- "/mhmmhss reset" goes back to; changing it later does not affect saved settings.
+-- "/mhmmsurnames reset" goes back to; changing it later does not affect saved settings.
 --
 -- Surnames to hide (case-insensitive). Players whose surname is NOT listed
 -- keep their full name on screen.

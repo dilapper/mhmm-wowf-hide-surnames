@@ -14,7 +14,7 @@ local RECENT_MAX = 6
 MHS.tooltipStats = {
     registered = false, -- handler installed on the UnitOwner line
     rewritten = 0,      -- title lines actually rewritten
-    recent = {},        -- recent possessive-looking lines, for /mhmmhss debug titles
+    recent = {},        -- recent possessive-looking lines, for /mhmmsurnames debug titles
 }
 
 local function Remember(before, after)
@@ -71,7 +71,7 @@ function MHS.InstallTooltipHook()
     return stats.registered
 end
 
--- /mhmmhss debug titles: what the tooltip handler has seen. `out` is a print
+-- /mhmmsurnames debug titles: what the tooltip handler has seen. `out` is a print
 -- function. (The overhead name above a unit is drawn by the game engine and
 -- is not reachable from an addon, so there is nothing to dump for it.)
 function MHS.DumpTitles(out)
